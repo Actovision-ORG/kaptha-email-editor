@@ -1,171 +1,156 @@
-import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import React, { createRef } from 'react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import KapthaEmailEditor from '../src/index';
+import KapthaEmailEditor, {
+  formatEmailBuilderVariable,
+  replaceEmailBuilderVariable,
+  MJMLConverter,
+} from '../src/index';
+import type { EditorMethods } from '../src/index';
 
-describe('KapthaEmailEditor Component', () => {
-  const TEST_API_KEY = 'kpt_dev_ws001_demo12345678';
+const textDesign = {
+  components: [
+    { id: 'text-1', type: 'text', props: { text: 'Hello from test', fontSize: '24px' } },
+  ],
+};
+
+describe('KapthaEmailEditor (React)', () => {
+  const originalFetch = (global as any).fetch;
+  let fetchSpy: jest.Mock;
+  let warnSpy: jest.SpyInstance;
 
   beforeEach(() => {
-    // Clear any existing scripts and styles
-    document.body.innerHTML = '';
-    document.head.innerHTML = '';
-    
-    // Reset global objects (CDN API uses window.KapthaEmailEditor)
-    delete (window as any).KapthaEmailEditor;
+    // jsdom has no fetch; install a stub so any network call is detected
+    fetchSpy = jest.fn(() => Promise.reject(new Error('editor must not make network requests')));
+    (global as any).fetch = fetchSpy;
+    warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
-  it('should render without crashing with required apiKey', () => {
-    const { container } = render(<KapthaEmailEditor apiKey={TEST_API_KEY} />);
-    expect(container).toBeTruthy();
+  afterEach(() => {
+    (global as any).fetch = originalFetch;
+    warnSpy.mockRestore();
   });
 
-  it('should display loading state initially', () => {
-    render(<KapthaEmailEditor apiKey={TEST_API_KEY} />);
-    expect(screen.getByText('Loading Kaptha Email Editor...')).toBeInTheDocument();
+  it('renders the editor immediately without an API key', () => {
+    render(<KapthaEmailEditor />);
+    expect(screen.getByTestId('email-editor')).toBeInTheDocument();
+    expect(screen.getByTestId('canvas')).toBeInTheDocument();
+    expect(screen.queryByText(/Loading Kaptha Email Editor/)).not.toBeInTheDocument();
   });
 
-  it('should accept custom minHeight prop', () => {
-    const { container } = render(<KapthaEmailEditor apiKey={TEST_API_KEY} minHeight="800px" />);
-    expect(container.firstChild).toBeTruthy();
+  it('makes no network requests and injects no CDN script or stylesheet', () => {
+    render(<KapthaEmailEditor />);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(document.querySelector('script[src]')).toBeNull();
+    expect(document.querySelector('link[rel="stylesheet"]')).toBeNull();
   });
 
-  it('should accept onReady callback', () => {
-    const mockReady = jest.fn();
-    const { container } = render(<KapthaEmailEditor apiKey={TEST_API_KEY} onReady={mockReady} />);
-    expect(container).toBeTruthy();
+  it('accepts the deprecated apiKey prop and warns', () => {
+    render(<KapthaEmailEditor apiKey="kpdv_legacy" />);
+    expect(screen.getByTestId('email-editor')).toBeInTheDocument();
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('`apiKey` is no longer required'));
   });
 
-  it('should accept onDesignChange callback', () => {
-    const mockChange = jest.fn();
-    const { container } = render(<KapthaEmailEditor apiKey={TEST_API_KEY} onDesignChange={mockChange} />);
-    expect(container).toBeTruthy();
-  });
-
-  it('should accept initialDesign prop', () => {
-    const design = {
-      components: [
-        {
-          type: 'text',
-          props: {
-            content: '<h1>Test</h1>',
-            fontSize: '24px'
-          }
-        }
-      ]
-    };
-    
-    const { container } = render(<KapthaEmailEditor apiKey={TEST_API_KEY} initialDesign={design} />);
-    expect(container).toBeTruthy();
-  });
-
-  it('should accept custom blocks', () => {
-    const customBlocks = [
-      {
-        id: 'custom-1',
-        name: 'Custom Block',
-        category: 'Custom',
-        components: []
-      }
-    ];
-    
-    const { container } = render(
-      <KapthaEmailEditor 
-        apiKey={TEST_API_KEY}
-        customBlocks={customBlocks}
-      />
+  it('calls onLoad then onReady exactly once', () => {
+    const calls: string[] = [];
+    render(
+      <React.StrictMode>
+        <KapthaEmailEditor onLoad={() => calls.push('load')} onReady={() => calls.push('ready')} />
+      </React.StrictMode>,
     );
-    expect(container).toBeTruthy();
+    expect(calls).toEqual(['load', 'ready']);
   });
 
-  it('should render with proper structure', () => {
-    const { container } = render(<KapthaEmailEditor apiKey={TEST_API_KEY} />);
-    // Should render loading state initially
-    expect(container.querySelector('div')).toBeTruthy();
+  it('renders initialDesign', () => {
+    render(<KapthaEmailEditor initialDesign={textDesign} />);
+    expect(screen.getAllByText('Hello from test').length).toBeGreaterThan(0);
   });
 
-  it('should render loading state with loading text', () => {
-    render(<KapthaEmailEditor apiKey={TEST_API_KEY} />);
-    
-    const loadingText = screen.getByText('Loading Kaptha Email Editor...');
-    
-    expect(loadingText).toBeInTheDocument();
-    expect(loadingText.parentElement).toBeTruthy();
+  it('hides Export and Save buttons when disabled', () => {
+    render(<KapthaEmailEditor exportButton={false} saveButton={false} />);
+    expect(screen.queryByText('Export')).not.toBeInTheDocument();
+    expect(screen.queryByText('Save')).not.toBeInTheDocument();
   });
 
-  it('should render different instances independently', () => {
-    const { container: container1 } = render(<KapthaEmailEditor apiKey={TEST_API_KEY} minHeight="600px" />);
-    const { container: container2 } = render(<KapthaEmailEditor apiKey={TEST_API_KEY} minHeight="700px" />);
-    
-    expect(container1).toBeTruthy();
-    expect(container2).toBeTruthy();
-    expect(container1).not.toBe(container2);
+  it('shows the Powered by credit by default and hides it with showPoweredBy={false}', () => {
+    const { unmount } = render(<KapthaEmailEditor />);
+    expect(screen.getByTestId('powered-by')).toBeInTheDocument();
+    unmount();
+    render(<KapthaEmailEditor showPoweredBy={false} />);
+    expect(screen.queryByTestId('powered-by')).not.toBeInTheDocument();
   });
 
-  it('should accept onLoad callback', () => {
-    const mockLoad = jest.fn();
-    const { container } = render(
-      <KapthaEmailEditor 
-        apiKey={TEST_API_KEY}
-        onLoad={mockLoad}
-      />
+  it('shows Export and Save buttons by default', () => {
+    render(<KapthaEmailEditor />);
+    expect(screen.getByText('Export')).toBeInTheDocument();
+    expect(screen.getByText('Save')).toBeInTheDocument();
+  });
+
+  it('exposes ref methods: loadDesign / saveDesign / exportJson / exportMjml / exportHtml', async () => {
+    const ref = createRef<EditorMethods>();
+    render(<KapthaEmailEditor ref={ref} />);
+
+    expect(ref.current!.saveDesign()).toEqual({ components: [] });
+
+    act(() => ref.current!.loadDesign(textDesign));
+    expect(ref.current!.saveDesign().components).toHaveLength(1);
+    expect(ref.current!.exportJson().components[0].id).toBe('text-1');
+
+    const mjml = ref.current!.exportMjml();
+    expect(mjml).toContain('<mjml>');
+    expect(mjml).toContain('Hello from test');
+
+    // In a browser (jsdom) MJML isn't available, so HTML comes from the built-in fallback
+    const { html } = await ref.current!.exportHtml();
+    expect(html).toContain('Hello from test');
+  });
+
+  it('calls onDesignChange when the design changes', async () => {
+    const onDesignChange = jest.fn();
+    const ref = createRef<EditorMethods>();
+    render(<KapthaEmailEditor ref={ref} onDesignChange={onDesignChange} />);
+
+    act(() => ref.current!.loadDesign(textDesign));
+    await waitFor(() =>
+      expect(onDesignChange).toHaveBeenLastCalledWith({ components: textDesign.components }),
     );
-    expect(container).toBeTruthy();
   });
 
-  it('should render with all callbacks', () => {
-    const mockLoad = jest.fn();
-    const mockReady = jest.fn();
-    const mockChange = jest.fn();
+  it('setDarkMode and destroy work via ref', () => {
+    const ref = createRef<EditorMethods>();
+    render(<KapthaEmailEditor ref={ref} />);
 
-    const { container } = render(
-      <KapthaEmailEditor 
-        apiKey={TEST_API_KEY}
-        onLoad={mockLoad}
-        onReady={mockReady}
-        onDesignChange={mockChange}
-      />
+    act(() => ref.current!.setDarkMode(true));
+    expect(screen.getByTestId('email-editor')).toBeInTheDocument();
+
+    act(() => ref.current!.destroy());
+    expect(screen.queryByTestId('email-editor')).not.toBeInTheDocument();
+  });
+
+  it('renders independent instances', () => {
+    render(
+      <>
+        <KapthaEmailEditor minHeight="600px" />
+        <KapthaEmailEditor minHeight="700px" />
+      </>,
     );
-    
-    expect(container).toBeTruthy();
+    expect(screen.getAllByTestId('email-editor')).toHaveLength(2);
+  });
+});
+
+describe('public helpers', () => {
+  it('formats and replaces variables', () => {
+    expect(formatEmailBuilderVariable('user.name')).toBe('{{user.name}}');
+    expect(
+      replaceEmailBuilderVariable('Hi {{user.name}} ($&)', [['user.name', 'Jo $1']]),
+    ).toBe('Hi Jo $1 ($&)');
   });
 
-  it('should load CSS from CDN', async () => {
-    render(<KapthaEmailEditor apiKey={TEST_API_KEY} />);
-    await waitFor(() => {
-      const cssLink = document.querySelector('link[href*="code.kaptha.dev/core/embed/editor.css"]');
-      expect(cssLink).toBeTruthy();
+  it('exports MJMLConverter for server-side rendering', () => {
+    const mjml = new MJMLConverter().templateToMJML({
+      name: 'Test',
+      components: textDesign.components as any,
     });
-  });
-
-  it('should load JavaScript from CDN', async () => {
-    render(<KapthaEmailEditor apiKey={TEST_API_KEY} />);
-    await waitFor(() => {
-      const script = document.querySelector('script[src*="code.kaptha.dev/core/embed/editor.js"]');
-      expect(script).toBeTruthy();
-    });
-  });
-
-  it('should use correct CDN base URL', async () => {
-    const { container } = render(<KapthaEmailEditor apiKey={TEST_API_KEY} />);
-    expect(container).toBeTruthy();
-    await waitFor(() => {
-      const script = document.querySelector('script[src*="/core/embed/"]');
-      expect(script).toBeTruthy();
-    });
-  });
-
-  it('should include cache-busting parameter in CDN URLs', async () => {
-    render(<KapthaEmailEditor apiKey={TEST_API_KEY} />);
-    
-    // Get today's date in YYYY-MM-DD format (same calculation as the component)
-    const today = new Date().toISOString().split('T')[0];
-    
-    await waitFor(() => {
-      const script = document.querySelector(`script[src*="?v=${today}"]`);
-      const link = document.querySelector(`link[href*="?v=${today}"]`);
-      expect(script).toBeTruthy();
-      expect(link).toBeTruthy();
-    });
+    expect(mjml).toContain('Hello from test');
   });
 });

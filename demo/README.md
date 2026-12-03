@@ -1,215 +1,96 @@
 # Kaptha Email Editor - Demos
 
-This folder contains demo applications showing how to integrate `@actovision/kaptha-email-editor` in different frameworks.
+Example apps showing `@actovision/kaptha-email-editor` in different frameworks.
+No API key or account is needed: the editor runs entirely in the browser.
 
-## Available Demos
+Each demo depends on the package in this repo (`"file:../.."`), so build it first:
 
-### [React Demo](./react)
-A React application using Vite that demonstrates the basic integration of the email editor.
-
-**Features:**
-- Vite for fast development
-- TypeScript support
-- Custom blocks and callbacks
-- CDN-based core editor
-
-**Quick Start:**
 ```bash
-cd react
+# from the repository root
 npm install
-npm run dev
+npm run build
 ```
 
-### [Next.js Demo](./nextjs)
-A Next.js 14 App Router application showing how to use the editor in a server-side rendered environment.
+| Demo                  | Uses                                          | Run                                    |
+| --------------------- | --------------------------------------------- | -------------------------------------- |
+| [React](./react)      | `<KapthaEmailEditor />` component + ref       | `cd demo/react && npm i && npm run dev`  |
+| [Next.js](./nextjs)   | Component in the App Router (`'use client'`)  | `cd demo/nextjs && npm i && npm run dev` |
+| [Vue 3](./vue)        | `createEditor()` from `/vanilla`              | `cd demo/vue && npm i && npm run dev`    |
+| [Svelte](./svelte)    | `createEditor()` from `/vanilla`              | `cd demo/svelte && npm i && npm run dev` |
 
-**Features:**
-- Next.js 14 with App Router
-- TypeScript support
-- Client-side component usage (`'use client'`)
-- Production-ready setup
-
-**Quick Start:**
-```bash
-cd nextjs
-npm install
-npm run dev
-```
-
-### [Vue 3 Demo](./vue)
-A Vue 3 application with Composition API demonstrating the editor integration.
-
-**Features:**
-- Vue 3 with `<script setup>` syntax
-- TypeScript support
-- Reactive design state
-- Custom wrapper component
-- Vite for fast development
-
-**Quick Start:**
-```bash
-cd vue
-npm install
-npm run dev
-```
-
-### [Svelte Demo](./svelte)
-A Svelte 4 application showing reactive integration with the email editor.
-
-**Features:**
-- Svelte 4 with TypeScript
-- Custom events for callbacks
-- Reactive state management
-- Clean component lifecycle
-- Vite for fast development
-
-**Quick Start:**
-```bash
-cd svelte
-npm install
-npm run dev
-```
-
-## Common Usage Patterns
-
-### React / Next.js
+## React / Next.js
 
 ```tsx
-import KapthaEmailEditor from '@actovision/kaptha-email-editor';
+import { useRef } from 'react';
+import KapthaEmailEditor, { type EditorMethods } from '@actovision/kaptha-email-editor';
 
 function App() {
-  const handleReady = () => {
-    console.log('Editor ready!');
-  };
-
-  const handleDesignChange = (design: any) => {
-    console.log('Design changed:', design);
-    // Save to your backend
-  };
+  const editorRef = useRef<EditorMethods>(null);
 
   return (
-    <KapthaEmailEditor
-      apiKey="kpt_dev_ws001_demo12345678"
-      onReady={handleReady}
-      onDesignChange={handleDesignChange}
-      minHeight="600px"
-    />
+    <>
+      <button onClick={async () => console.log(await editorRef.current?.exportHtml())}>Export</button>
+      <KapthaEmailEditor
+        ref={editorRef}
+        minHeight="600px"
+        onReady={() => console.log('Editor ready!')}
+        onDesignChange={(design) => console.log('Design changed:', design)}
+      />
+    </>
   );
 }
 ```
 
-### Vue 3
+In the Next.js App Router the package already marks itself as a client component,
+so it can be imported from a server component page.
 
-```vue
-<template>
-  <KapthaEmailEditorWrapper
-    api-key="kpt_dev_ws001_demo12345678"
-    :on-ready="handleReady"
-    :on-design-change="handleDesignChange"
-    min-height="600px"
-  />
-</template>
+## Vue, Svelte, Angular, plain JS
 
-<script setup lang="ts">
-const handleReady = () => {
-  console.log('Editor ready!');
-};
+Other frameworks use the framework-agnostic API and mount the editor into an element:
 
-const handleDesignChange = (design: any) => {
-  console.log('Design changed:', design);
-};
+```ts
+import { createEditor } from '@actovision/kaptha-email-editor/vanilla';
+
+const editor = createEditor({
+  container: document.getElementById('editor')!,
+  onReady: () => console.log('Editor ready!'),
+  onChange: (design) => console.log('Design changed:', design),
+});
+
+// later
+const { html, mjml } = await editor.exportHtml();
+editor.destroy();
+```
+
+The editor renders with React internally. `react` and `react-dom` are peer
+dependencies: npm installs them automatically; with pnpm or Yarn, add them to
+your app. See the [Vue wrapper](./vue/src/components/KapthaEmailEditorWrapper.vue)
+and [Svelte wrapper](./svelte/src/lib/KapthaEmailEditor.svelte) for complete
+components.
+
+Without a bundler, load the standalone build (React included) from any npm CDN:
+
+```html
+<div id="editor" style="height: 100vh"></div>
+<script src="https://unpkg.com/@actovision/kaptha-email-editor@4/dist/kaptha-email-editor.global.js"></script>
+<script>
+  KapthaEmailEditor.createEditor({ container: '#editor' });
 </script>
 ```
 
-### Svelte
+## End-to-end tests
 
-```svelte
-<script lang="ts">
-  import KapthaEmailEditor from './lib/KapthaEmailEditor.svelte';
-
-  function handleReady() {
-    console.log('Editor ready!');
-  }
-
-  function handleDesignChange(event: CustomEvent<any>) {
-    console.log('Design changed:', event.detail);
-  }
-</script>
-
-<KapthaEmailEditor
-  apiKey="kpt_dev_ws001_demo12345678"
-  on:ready={handleReady}
-  on:designChange={handleDesignChange}
-  minHeight="600px"
-/>
-```
-  };
-
-  const handleSave = (template: any) => {
-    console.log('Template saved:', template);
-    // Save to your backend
-  };
-
-  return (
-    <EmailEditor
-      height="600px"
-      onExport={handleExport}
-      onSave={handleSave}
-      initialTemplate={{
-        name: "My Email Template",
-        category: "custom",
-        components: [],
-      }}
-    />
-  );
-}
-```
-
-## Installation
-
-Install the package in your project:
+The React demo has a Cypress suite covering loading, the toolbar, drag and drop,
+social links, export and undo:
 
 ```bash
-npm install @actovision/kaptha-email-editor
+cd demo/react
+npm run test:e2e      # interactive
+npm run test:e2e:ci   # headless (starts the dev server)
 ```
 
-## Documentation
-
-For more information, visit the [main repository](https://github.com/Actovision-ORG/kaptha-email-editor).
+Or from the repository root: `npm run test:e2e`.
 
 ## Support
 
-- GitHub Issues: [Report a bug](https://github.com/Actovision-ORG/kaptha-email-editor/issues)
-- Email: hello@kaptha.com
-
-## Testing
-
-Both demos include comprehensive E2E tests using Cypress:
-
-### Running Tests Locally
-
-**React Demo:**
-```bash
-cd react
-npm run test:e2e        # Interactive mode
-npm run test:e2e:ci     # Headless mode
-```
-
-**Next.js Demo:**
-```bash
-cd nextjs
-npm run test:e2e        # Interactive mode
-npm run test:e2e:ci     # Headless mode
-```
-
-### CI/CD
-
-Tests run automatically on GitHub Actions for all pull requests and commits to main. Test videos and screenshots are saved as artifacts for debugging failures.
-
-**Test Coverage:**
-- ✅ Editor loading and initialization
-- ✅ CDN script and stylesheet loading
-- ✅ Error handling and recovery
-- ✅ Responsive design validation
-- ✅ React/Next.js integration
-- ✅ Client-side rendering verification
+- Issues: [GitHub Issues](https://github.com/Actovision-ORG/kaptha-email-editor/issues)

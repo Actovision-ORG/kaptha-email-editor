@@ -1,19 +1,36 @@
 {
   "name": "@actovision/kaptha-email-editor",
-  "version": "3.2.2",
-  "description": "React wrapper for Kaptha Email Editor - A powerful drag-and-drop email editor with framework-agnostic API",
+  "version": "4.0.0",
+  "description": "Open-source drag-and-drop email editor for React (and any framework), built on React DnD and MJML",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.js",
-      "default": "./dist/index.mjs"
-    }
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./vanilla": {
+      "import": {
+        "types": "./dist/vanilla.d.mts",
+        "default": "./dist/vanilla.mjs"
+      },
+      "require": {
+        "types": "./dist/vanilla.d.ts",
+        "default": "./dist/vanilla.js"
+      }
+    },
+    "./style.css": "./dist/style.css",
+    "./package.json": "./package.json"
   },
-  "sideEffects": false,
+  "unpkg": "dist/kaptha-email-editor.global.js",
+  "jsdelivr": "dist/kaptha-email-editor.global.js",
   "files": [
     "dist",
     "README.md",
@@ -21,13 +38,16 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "npm run clean && tsup",
+    "check:package": "node scripts/check-package.mjs",
     "dev": "tsup --watch",
     "clean": "rm -rf dist",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "prepublishOnly": "npm run build"
+    "test:e2e": "npm run build && npm --prefix demo/react run test:e2e:ci",
+    "prepublishOnly": "npm run build",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [
     "email",
@@ -42,7 +62,11 @@
     "wysiwyg",
     "visual-editor",
     "template-builder",
-    "responsive-email"
+    "responsive-email",
+    "open-source",
+    "vanilla-js",
+    "vue",
+    "svelte"
   ],
   "author": "Actovision <hello@kaptha.com>",
   "license": "MIT",
@@ -50,14 +74,31 @@
     "node": ">=24.0.0",
     "npm": ">=11.0.0"
   },
+  "dependencies": {
+    "dompurify": "^3.3.0",
+    "lucide-react": "^0.555.0",
+    "react-dnd": "^16.0.1",
+    "react-dnd-html5-backend": "^16.0.1"
+  },
   "peerDependencies": {
+    "juice": ">=10.0.0",
+    "mjml": "^4.15.3",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "juice": {
+      "optional": true
+    },
+    "mjml": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.1.5",
     "@testing-library/react": "^16.0.0",
     "@types/jest": "^29.5.11",
+    "@types/node": "^24.19.4",
     "@types/react": "^18.3.27",
     "@types/react-dom": "^18.3.7",
     "jest": "^29.7.0",
@@ -78,5 +119,9 @@
   "homepage": "https://github.com/Actovision-ORG/kaptha-email-editor#readme",
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "sideEffects": [
+    "*.css",
+    "./dist/*"
+  ]
 }

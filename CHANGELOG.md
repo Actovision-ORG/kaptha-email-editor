@@ -5,6 +5,49 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [4.0.0] - 2026-12-03
+
+The open-source release. The full editor now ships inside this package: no API key,
+no account, no CDN, and no requests to Kaptha servers. See "Upgrading from 3.x" in the README.
+
+### Breaking
+- The editor is bundled in the package instead of loaded from `code.kaptha.dev`.
+  Dependencies (`react-dnd`, `lucide-react`, `dompurify`) are now installed with it, and the
+  editor uses your app's React (peer dependency, 18 or 19) instead of its own copy.
+- `apiKey` is optional and ignored (a one-time console warning suggests removing it).
+- `onReady` fires as soon as the editor mounts; `onLoad` fires just before it.
+- `onError` reports errors thrown while rendering (there is no key validation or script loading to fail).
+- `minHeight` is now applied to the editor container (it was previously ignored).
+- Vanilla API: `getWorkspaceId()` and `getValidatedDomain()` are deprecated and return `""` / `null`.
+- The logger defaults to errors only; enable more with `logger.setLevel(LogLevel.DEBUG)`.
+- `mjml` and `juice` are optional peer dependencies, only needed for server-side HTML rendering.
+
+### Added
+- `@actovision/kaptha-email-editor/vanilla`: framework-agnostic `createEditor()` for Vue,
+  Svelte, Angular and plain JavaScript.
+- Standalone `<script>` build (`dist/kaptha-email-editor.global.js`, React included) exposing
+  `window.KapthaEmailEditor`, served from jsDelivr/unpkg.
+- `@actovision/kaptha-email-editor/style.css` for server-rendered apps.
+- `MJMLConverter`, `emailTemplates` and `templateCategories` exports, for rendering HTML on the server.
+- `showPoweredBy` prop/option to hide the "Powered by Actovision" credit.
+- Next.js App Router support (`"use client"` entry).
+- `dist/THIRD_PARTY_NOTICES.md` listing the licenses of packages bundled in the `<script>` build.
+- CI (React 18 and 19, package check, Cypress e2e, demo builds) and tag-based npm releases with provenance.
+
+### Fixed
+- Social links: the default Social block, canvas, property editor and both exports now use one
+  data shape. Previously a new Social block showed no icons on the canvas, and MJML export wrote
+  capitalized names that matched no MJML icon. Designs saved with the old `links` shape still load.
+- Exported HTML no longer hotlinks Icons8 social icons; both exports use MJML's standard icons.
+- `MJMLConverter.mjmlToHTML()` works in Node ESM (it previously relied on `require`).
+- Removed the `beautify` default that made `mjml-core` print a deprecation warning on every render.
+- Debug `console.log` calls on render paths now go through the (quiet by default) logger.
+
+### Removed
+- API-key validation, the skeleton loader and the "API Key Validation Failed" screen.
+- CDN script/stylesheet loading and the `sync-core-version` workflow.
 
 ## [3.2.2] - 2026-03-26
 

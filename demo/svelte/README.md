@@ -1,91 +1,38 @@
 # Kaptha Email Editor - Svelte Demo
 
-This demo shows how to integrate `@actovision/kaptha-email-editor` in a Svelte 4 application.
+A Vite + Svelte 4 app that mounts the editor with the framework-agnostic
+`createEditor()` API. No API key needed.
 
-## Getting Started
+## Getting started
 
-1. Install dependencies:
 ```bash
+# 1. Build the package (from the repository root)
+npm install && npm run build
+
+# 2. Run the demo
+cd demo/svelte
 npm install
+npm run dev        # http://localhost:5173
 ```
 
-2. Start the development server:
-```bash
-npm run dev
-```
+## The wrapper component
 
-3. Open your browser and navigate to the URL shown in the terminal (usually `http://localhost:5173`)
+[`KapthaEmailEditor.svelte`](./src/lib/KapthaEmailEditor.svelte) is a small,
+copy-pasteable component:
 
-## Features
-
-- Svelte 4 with TypeScript
-- Reactive design state
-- Custom events for callbacks
-- Custom blocks support
-- Automatic CDN loading
-- Clean component lifecycle
-
-## Usage
-
-The demo includes a wrapper component `KapthaEmailEditor.svelte` that handles CDN loading and editor initialization:
+- creates the editor in `onMount` and destroys it in `onDestroy`
+- dispatches `ready`, `designChange`, `save` and `error` events
+- keeps `isDarkMode` in sync
+- exposes `getEditor()` (use `bind:this`) so parents can call `exportHtml()`, `loadDesign()` and so on
 
 ```svelte
-<script lang="ts">
-  import KapthaEmailEditor from './lib/KapthaEmailEditor.svelte';
-
-  let design: any = null;
-
-  function handleReady() {
-    console.log('Editor ready!');
-  }
-
-  function handleDesignChange(event: CustomEvent<any>) {
-    design = event.detail;
-  }
-
-  const customBlocks = [
-    {
-      id: 'custom-1',
-      name: 'Custom Block',
-      category: 'Custom',
-      components: []
-    }
-  ];
-</script>
-
 <KapthaEmailEditor
-  apiKey="your-api-key"
-  on:ready={handleReady}
-  on:designChange={handleDesignChange}
   {customBlocks}
   minHeight="600px"
+  on:ready={(e) => console.log('ready', e.detail)}
+  on:designChange={(e) => console.log(e.detail)}
 />
 ```
 
-## Build for Production
-
-```bash
-npm run build
-```
-
-## Preview Production Build
-
-```bash
-npm run preview
-```
-
-## Type Checking
-
-```bash
-npm run check
-```
-
-## Architecture
-
-The wrapper component:
-- Loads CDN resources (CSS and JS) on mount
-- Initializes the editor using `KapthaEmailEditor.createEditor()`
-- Handles cleanup on destroy
-- Dispatches Svelte custom events for callbacks
-- Uses date-based cache busting for CDN resources
-- Fully reactive with Svelte's reactivity system
+The editor renders with React internally; `react` and `react-dom` are peer
+dependencies of the package (npm installs them automatically).

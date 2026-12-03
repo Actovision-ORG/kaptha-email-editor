@@ -1,84 +1,40 @@
 # Kaptha Email Editor - Vue 3 Demo
 
-This demo shows how to integrate `@actovision/kaptha-email-editor` in a Vue 3 application with Composition API.
+A Vite + Vue 3 app that mounts the editor with the framework-agnostic
+`createEditor()` API. No API key needed.
 
-## Getting Started
+## Getting started
 
-1. Install dependencies:
 ```bash
+# 1. Build the package (from the repository root)
+npm install && npm run build
+
+# 2. Run the demo
+cd demo/vue
 npm install
+npm run dev        # http://localhost:5173
 ```
 
-2. Start the development server:
-```bash
-npm run dev
-```
+## The wrapper component
 
-3. Open your browser and navigate to the URL shown in the terminal (usually `http://localhost:5173`)
+[`KapthaEmailEditorWrapper.vue`](./src/components/KapthaEmailEditorWrapper.vue)
+is a small, copy-pasteable component:
 
-## Features
-
-- Vue 3 with Composition API (`<script setup>`)
-- TypeScript support
-- Reactive design state
-- Custom blocks and callbacks
-- Automatic CDN loading
-- Clean component lifecycle management
-
-## Usage
-
-The demo includes a wrapper component `KapthaEmailEditorWrapper.vue` that handles CDN loading and editor initialization:
+- creates the editor in `onMounted` and destroys it in `onBeforeUnmount`
+- emits `ready`, `designChange`, `save` and `error`
+- keeps `isDarkMode` in sync
+- exposes `getEditor()` so parents can call `exportHtml()`, `loadDesign()` and so on
 
 ```vue
 <template>
   <KapthaEmailEditorWrapper
-    api-key="your-api-key"
-    :on-ready="handleReady"
-    :on-design-change="handleDesignChange"
     :custom-blocks="customBlocks"
     min-height="600px"
+    @ready="(editor) => console.log('ready', editor)"
+    @design-change="(design) => console.log(design)"
   />
 </template>
-
-<script setup lang="ts">
-import KapthaEmailEditorWrapper from './components/KapthaEmailEditorWrapper.vue';
-
-const handleReady = () => {
-  console.log('Editor ready!');
-};
-
-const handleDesignChange = (design: any) => {
-  console.log('Design changed:', design);
-};
-
-const customBlocks = [
-  {
-    id: 'custom-1',
-    name: 'Custom Block',
-    category: 'Custom',
-    components: []
-  }
-];
-</script>
 ```
 
-## Build for Production
-
-```bash
-npm run build
-```
-
-## Preview Production Build
-
-```bash
-npm run preview
-```
-
-## Architecture
-
-The wrapper component:
-- Loads CDN resources (CSS and JS) on mount
-- Initializes the editor using `KapthaEmailEditor.createEditor()`
-- Handles cleanup on unmount
-- Provides Vue-friendly props interface
-- Uses date-based cache busting for CDN resources
+The editor renders with React internally; `react` and `react-dom` are peer
+dependencies of the package (npm installs them automatically).

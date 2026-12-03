@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+// Optional: ship the editor styles with the server-rendered HTML (avoids a flash of unstyled content)
+import '@actovision/kaptha-email-editor/style.css'
 
 export const metadata: Metadata = {
   title: 'Kaptha Email Editor - Next.js Demo',

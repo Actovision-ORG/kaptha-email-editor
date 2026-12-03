@@ -1,62 +1,43 @@
 # Kaptha Email Editor - Next.js Demo
 
-This demo shows how to integrate `@actovision/kaptha-email-editor` in a Next.js 14 application with App Router.
+A Next.js 14 App Router app using the `<KapthaEmailEditor />` component. No API key needed.
 
-## Getting Started
+## Getting started
 
-1. Install dependencies:
 ```bash
+# 1. Build the package (from the repository root)
+npm install && npm run build
+
+# 2. Run the demo
+cd demo/nextjs
 npm install
-```
-
-2. Start the development server:
-```bash
-npm run dev
-```
-
-3. Open [http://localhost:3000](http://localhost:3000)
-
-## Features
-
-- Next.js 14 App Router
-- Client-side rendering with 'use client'
-- TypeScript support
-- Custom blocks and design callbacks
-- Automatic CDN loading
-
-## Usage
-
-Since Kaptha Email Editor uses browser-specific APIs, you need to use the `'use client'` directive:
-
-```tsx
-'use client';
-
-import KapthaEmailEditor from '@actovision/kaptha-email-editor';
-
-export default function Page() {
-  const handleReady = () => {
-    console.log('Editor ready!');
-  };
-
-  return (
-    <KapthaEmailEditor
-      apiKey="your-api-key"
-      onReady={handleReady}
-      minHeight="600px"
-    />
-  );
-}
-```
-
-## Build for Production
-
-```bash
-npm run build
-npm start
+npm run dev        # http://localhost:3000
 ```
 
 ## Notes
 
-- The editor must be used in a Client Component (`'use client'`)
-- Make sure your API key is properly configured
-- CDN resources are automatically cached with date-based versioning
+- The package marks itself as a client component (`"use client"`), so it can be
+  imported from any page. This demo's page is a client component because it keeps
+  the design in `useState`.
+- The editor is pre-rendered on the server; styles are injected when the client
+  JavaScript loads. To avoid a flash of unstyled content, also import the
+  stylesheet in your root layout:
+
+  ```ts
+  import '@actovision/kaptha-email-editor/style.css';
+  ```
+
+- To render HTML on the server (for example before sending an email), install the
+  optional peers and use `MJMLConverter`:
+
+  ```bash
+  npm install mjml juice
+  ```
+
+  ```ts
+  import { MJMLConverter } from '@actovision/kaptha-email-editor';
+
+  const converter = new MJMLConverter();
+  const mjml = converter.templateToMJML({ name: 'Welcome', components: design.components });
+  const html = await converter.mjmlToHTML(mjml);
+  ```

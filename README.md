@@ -1,312 +1,244 @@
-# @actovision/kaptha-email-editor
+# Kaptha Email Editor
 
-[![npm version](https://badge.fury.io/js/%40actovision%2Fkaptha-email-editor.svg)](https://www.npmjs.com/package/@actovision/kaptha-email-editor)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![npm version](https://img.shields.io/npm/v/@actovision/kaptha-email-editor.svg)](https://www.npmjs.com/package/@actovision/kaptha-email-editor)
+[![CI](https://github.com/Actovision-ORG/kaptha-email-editor/actions/workflows/ci.yml/badge.svg)](https://github.com/Actovision-ORG/kaptha-email-editor/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 ![CodeRabbit Pull Request Reviews](https://img.shields.io/coderabbit/prs/github/Actovision-ORG/kaptha-email-editor?utm_source=oss&utm_medium=github&utm_campaign=Actovision-ORG%2Fkaptha-email-editor&labelColor=171717&color=FF570A&link=https%3A%2F%2Fcoderabbit.ai&label=CodeRabbit+Reviews)
 
-## 🆕 Latest Update
+An open-source, drag-and-drop email builder for React and any other framework, built on
+[React DnD](https://react-dnd.github.io/react-dnd/) and [MJML](https://mjml.io/).
 
-**KEBDV-54 | feat: Wrapper Updated**
+**No API key, no account, no telemetry.** The editor runs entirely in your app and never
+contacts Kaptha servers. MIT licensed.
 
-The React wrapper for Kaptha Email Editor has been updated for improved compatibility and features. See the [latest changelog](./CHANGELOG.md) for details.
+## Features
 
-> React wrapper for Kaptha Email Editor - A powerful drag-and-drop email builder with framework-agnostic core API
+- **Drag and drop**: text, buttons, images, video, dividers, spacers, social links,
+  menus, accordions, carousels, A/B (conditional) content, raw HTML, and multi-column sections
+- **Custom blocks**: reusable groups of components for your brand
+- **Variables**: insert personalization placeholders like `{{user.name}}`
+- **Export**: JSON (to save and reload), MJML, and HTML
+- **Editing comforts**: undo/redo, desktop/tablet/mobile previews, dark mode
+- **Any framework**: a React component, plus a framework-agnostic API for Vue, Svelte,
+  Angular or plain JavaScript, plus a `<script>` tag build
+- **TypeScript** types included; React 18 and 19 supported
 
-A lightweight React component that loads Kaptha Email Editor from CDN using a self-contained JavaScript bundle. Build beautiful, responsive email templates with drag-and-drop functionality - **no React version conflicts**.
-
-## ✨ Features
-
-- **🔑 API Key Authentication** - Secure access with background validation and retry logic
-- **📦 Zero Dependencies** - CDN-based bundle (113KB gzipped) with React bundled internally
-- **🎯 Universal Compatibility** - Works with React 18, 19, Vue, Svelte, Angular, and vanilla JS
-- **🎨 Drag-and-Drop** - Intuitive visual email builder with 10+ components
-- **🧩 Custom Blocks** - Create reusable component groups for your brand
-- **📧 MJML Export** - Production-ready responsive HTML emails
-- **🔧 TypeScript** - Full type safety with comprehensive interfaces
-- **⚡ Industry Standard API** - Synchronous initialization matching email editor best practices
-
-## 📋 Requirements
-
-- React ^18.0.0 || ^19.0.0
-- React DOM ^18.0.0 || ^19.0.0
-- API key (get yours at: https://app.kaptha.com)
-
-## 📦 Installation
+## Installation
 
 ```bash
 npm install @actovision/kaptha-email-editor
 ```
 
-**Note:** React and React DOM are peer dependencies and should already be in your project.
+`react` and `react-dom` (18 or 19) are peer dependencies. npm installs them automatically;
+with pnpm or Yarn, add them to your app.
 
-## 🚀 Quick Start
+## Quick start (React)
 
 ```tsx
-import KapthaEmailEditor, { EditorMethods } from '@actovision/kaptha-email-editor';
 import { useRef } from 'react';
+import KapthaEmailEditor, { type EditorMethods } from '@actovision/kaptha-email-editor';
 
-function App() {
+export function EmailBuilder() {
   const editorRef = useRef<EditorMethods>(null);
 
-  const handleExport = async () => {
-    if (editorRef.current) {
-      const { html, mjml } = await editorRef.current.exportHtml();
-      console.log('HTML:', html);
-      console.log('MJML:', mjml);
-    }
+  const save = () => {
+    const design = editorRef.current?.saveDesign(); // JSON: store it in your backend
+    console.log(design);
   };
 
   return (
     <>
+      <button onClick={save}>Save</button>
       <KapthaEmailEditor
         ref={editorRef}
-        apiKey="kpt_dev_ws001_demo12345678"
         minHeight="600px"
-        onReady={() => console.log('Editor ready!')}
-        onError={(error) => console.error('Init failed:', error)}
+        onReady={() => console.log('Editor ready')}
+        onDesignChange={(design) => console.log(design.components.length, 'components')}
       />
-      <button onClick={handleExport}>Export HTML</button>
     </>
   );
 }
 ```
 
-> **Note:** Editor renders immediately. API validation happens in background. Use `onReady` to know when validation completes.
+Styles are injected automatically; there is no stylesheet to import.
 
-## 📚 API Reference
+### Next.js (App Router)
 
-### Props
+The component is already marked `"use client"`, so you can render it from any page. To
+include the styles in the server-rendered HTML (avoiding a flash of unstyled content),
+import the stylesheet once in your root layout:
 
-| Prop | Type | Required | Default | Description |
-|------|------|----------|---------|-------------|
-| `apiKey` | `string` | ✅ Yes | - | Your API key from https://app.kaptha.com |
-| `minHeight` | `string` | No | `'600px'` | Minimum height of the editor |
-| `customBlocks` | `CustomBlock[]` | No | `[]` | Custom reusable blocks |
-| `initialDesign` | `EmailDesign` | No | - | Initial email design to load |
-| `onReady` | `() => void` | No | - | Called when editor is ready (after API validation) |
-| `onDesignChange` | `(design: EmailDesign) => void` | No | - | Called when design changes |
-| `onLoad` | `() => void` | No | - | Called when CDN resources load |
-| `onError` | `(error: Error) => void` | No | - | Called on initialization errors (e.g., invalid API key) |
-
-### Ref Methods
-
-Access editor methods via ref:
-
-```tsx
-const editorRef = useRef<EditorMethods>(null);
-
-// Load a design
-editorRef.current?.loadDesign(design);
-
-// Save current design
-const design = editorRef.current?.saveDesign();
-
-// Export to HTML/MJML
-const { html, mjml } = await editorRef.current?.exportHtml();
-
-// Export to MJML only
-const mjml = editorRef.current?.exportMjml();
-
-// Export to JSON
-const json = editorRef.current?.exportJson();
-
-// Destroy editor
-editorRef.current?.destroy();
+```ts
+import '@actovision/kaptha-email-editor/style.css';
 ```
 
-### Types
+## Other frameworks
 
-```tsx
-interface EmailDesign {
-  components: any[];
-}
+Use the framework-agnostic API to mount the editor into any element:
 
-interface CustomBlock {
-  id: string;
-  name: string;
-  category?: string;
-  thumbnail?: string;
-  components: any[];
-}
+```ts
+import { createEditor } from '@actovision/kaptha-email-editor/vanilla';
 
-interface EditorMethods {
-  loadDesign: (design: EmailDesign) => void;
-  saveDesign: () => EmailDesign;
-  exportHtml: () => Promise<{ html: string; mjml: string }>;
-  exportMjml: () => string;
-  exportJson: () => EmailDesign;
-  destroy: () => void;
-}
+const editor = createEditor({
+  container: '#editor', // element or CSS selector
+  onReady: () => console.log('Editor ready'),
+  onChange: (design) => console.log(design),
+});
+
+const { html, mjml } = await editor.exportHtml();
+editor.destroy(); // when your component unmounts
 ```
 
-## 🎨 Custom Blocks Example
+Ready-made wrapper components: [Vue 3](./demo/vue/src/components/KapthaEmailEditorWrapper.vue)
+and [Svelte](./demo/svelte/src/lib/KapthaEmailEditor.svelte).
 
-```tsx
+### Without a bundler
+
+The standalone build includes React and exposes `window.KapthaEmailEditor`. Load it
+from any npm CDN, and pin the version:
+
+```html
+<div id="editor" style="height: 100vh"></div>
+<script src="https://cdn.jsdelivr.net/npm/@actovision/kaptha-email-editor@4/dist/kaptha-email-editor.global.js"></script>
+<script>
+  const editor = KapthaEmailEditor.createEditor({ container: '#editor' });
+</script>
+```
+
+## API
+
+### React component props
+
+| Prop             | Type                            | Default   | Description                                                   |
+| ---------------- | ------------------------------- | --------- | ------------------------------------------------------------- |
+| `initialDesign`  | `EmailDesign`                   |           | Design to load on mount (use `ref.loadDesign` afterwards)     |
+| `customBlocks`   | `CustomBlock[]`                 | `[]`      | Reusable blocks shown under "Custom Blocks"                   |
+| `variables`      | `EmailBuilderVariable[]`        | `[]`      | Personalization variables (see below)                         |
+| `isDarkMode`     | `boolean`                       | `false`   | Dark theme                                                    |
+| `exportButton`   | `boolean`                       | `true`    | Show the toolbar Export button                                |
+| `saveButton`     | `boolean`                       | `true`    | Show the toolbar Save button                                  |
+| `showPoweredBy`  | `boolean`                       | `true`    | Show the small "Powered by Actovision" credit                 |
+| `minHeight`      | `string`                        | `'600px'` | Minimum height of the editor container                        |
+| `onReady`        | `() => void`                    |           | Editor mounted; ref methods are usable                        |
+| `onLoad`         | `() => void`                    |           | Editor mounted (fires just before `onReady`)                  |
+| `onDesignChange` | `(design: EmailDesign) => void` |           | Design changed                                                |
+| `onSave`         | `(design: EmailDesign) => void` |           | Toolbar Save button clicked                                   |
+| `onError`        | `(error: Error) => void`        |           | The editor threw while rendering                              |
+| `apiKey`         | `string`                        |           | **Deprecated, ignored.** Kept so 3.x code still compiles     |
+
+### Ref methods (`EditorMethods`)
+
+| Method                    | Returns                                  |
+| ------------------------- | ---------------------------------------- |
+| `loadDesign(design)`      | Replaces the current design              |
+| `saveDesign()`            | `EmailDesign` (JSON)                     |
+| `exportJson()`            | `EmailDesign` (same as `saveDesign`)     |
+| `exportMjml()`            | MJML string                              |
+| `exportHtml()`            | `Promise<{ html, mjml }>`                |
+| `setDarkMode(isDark)`     | Switches theme                           |
+| `destroy()`               | Unmounts the editor                      |
+
+### `createEditor(options)` (vanilla)
+
+Takes `container` plus the same options as the component props (`initialDesign`,
+`customBlocks`, `variables`, `isDarkMode`, `exportButton`, `saveButton`, `showPoweredBy`),
+with callbacks `onReady`, `onChange`, `onSave` and `onError`. The returned editor has the
+ref methods above plus `addEventListener('change' | 'save', fn)` and `removeEventListener`.
+
+### Custom blocks
+
+```ts
 const customBlocks = [
   {
-    id: 'hero-section',
-    name: 'Hero Section',
-    category: 'marketing',
+    id: 'hero',
+    name: 'Hero',
+    category: 'Marketing',
     components: [
-      {
-        id: 'text-1',
-        type: 'text',
-        props: {
-          text: '<h1>Welcome</h1>',
-          fontSize: '32px',
-          fontWeight: 'bold',
-          align: 'center'
-        }
-      },
-      {
-        id: 'button-1',
-        type: 'button',
-        props: {
-          text: 'Get Started',
-          href: 'https://example.com',
-          backgroundColor: '#4F46E5'
-        }
-      }
-    ]
-  }
+      { id: 'hero-title', type: 'text', props: { text: '<h1>Welcome</h1>', align: 'center' } },
+      { id: 'hero-cta', type: 'button', props: { text: 'Get started', href: 'https://example.com' } },
+    ],
+  },
 ];
+```
 
+### Variables
+
+```tsx
 <KapthaEmailEditor
-  apiKey="your-api-key"
-  customBlocks={customBlocks}
+  variables={[
+    { label: 'First name', value: 'user.firstName' },
+    { label: 'Company', value: 'company.name' },
+  ]}
 />
 ```
 
-## 🏗️ Architecture
+Users insert them as `{{user.firstName}}`. Fill them in before sending:
 
-**Framework-agnostic core + lightweight wrappers** for maximum compatibility:
+```ts
+import { replaceEmailBuilderVariable } from '@actovision/kaptha-email-editor';
 
-| Component | Size | Description |
-|-----------|------|-------------|
-| **CDN Bundle** | 113KB (gzipped) | Self-contained editor with React, react-dnd, all components |
-| **React Wrapper** | 5KB | This npm package - loads CDN and provides React API |
-| **Total Download** | ~113KB | First load only (cached with automatic versioning) |
-
-### Why This Approach?
-
-✅ **Zero Conflicts** - CDN bundle uses isolated React instance  
-✅ **Smaller Builds** - Editor not bundled with your app  
-✅ **Framework Agnostic** - Works with React, Vue, Svelte, vanilla JS  
-✅ **Auto Cache Busting** - Daily versioning (`editor.js?v=2026-02-16`)  
-✅ **Background Validation** - Non-blocking API key checks with retry logic
-
-## 🎯 Framework Examples
-
-See complete working examples in the [`/demo`](./demo) folder:
-
-- **[React](./demo/react)** - Vite + React with TypeScript
-- **[Next.js](./demo/nextjs)** - App Router with client components
-- **[Vue 3](./demo/vue)** - Composition API with custom wrapper
-- **[Svelte](./demo/svelte)** - Reactive components with custom events
-
-Each demo includes:
-- Complete working application
-- TypeScript support
-- Custom blocks examples
-- README with setup instructions
-
-## 🔧 Direct CDN Usage
-
-For non-React projects (Vue, Svelte, vanilla JS):
-
-```html
-<!DOCTYPE html>
-<html>
-<head>
-  <link rel="stylesheet" href="https://code.kaptha.dev/core/embed/editor.css">
-</head>
-<body>
-  <div id="editor-container"></div>
-  
-  <script src="https://code.kaptha.dev/core/embed/editor.js"></script>
-  <script>
-    // Synchronous API - editor renders immediately
-    const editor = KapthaEmailEditor.createEditor({
-      container: document.getElementById('editor-container'),
-      apiKey: 'kpt_dev_ws001_demo12345678',
-      minHeight: '600px',
-      onReady: () => console.log('Ready!'), // Called after validation
-      onError: (err) => console.error('Failed:', err)
-    });
-    
-    // Editor instance available immediately
-    // Methods work right away (queued internally if needed)
-    editor.loadDesign({ components: [] });
-  </script>
-</body>
-</html>
+const personalized = replaceEmailBuilderVariable(html, [
+  ['user.firstName', 'Ada'],
+  ['company.name', 'Acme'],
+]);
 ```
 
-> **Industry Standard:** Follows the common email editor API pattern. Editor renders immediately, validation happens in background.
+## Rendering production HTML
 
-## 🐛 Troubleshooting
+`exportHtml()` in the browser returns simplified, table-based HTML, because the MJML
+compiler only runs in Node. For fully responsive, client-tested HTML, send the MJML (or the
+design JSON) to your server and compile it there:
 
-| Issue | Solution |
-|-------|----------|
-| **Editor not rendering** | Check console errors, verify CDN access |
-| **"Invalid API key" error** | Get valid key from https://app.kaptha.com |
-| **Validation slow** | Normal - background validation with retry (up to 7s) |
-| **React conflicts** | Not possible - CDN bundle uses isolated React instance |
-| **TypeScript errors** | Install `@types/react` and `@types/react-dom` |
-
-### Pattern Comparison
-
-```typescript
-// ✅ Correct - Synchronous initialization
-const editor = KapthaEmailEditor.createEditor({ 
-  apiKey: 'key',
-  onReady: () => console.log('Validated'),
-  onError: (err) => console.error(err)
-});
-
-// ✅ Also works - Chain methods immediately
-editor.loadDesign({ components: [] });
+```bash
+npm install mjml juice   # optional peer dependencies, server only
 ```
 
-## 📝 Changelog
+```ts
+import { MJMLConverter } from '@actovision/kaptha-email-editor';
 
-See [CHANGELOG.md](./CHANGELOG.md) for full release history.
-
-### Latest: v3.2.0 (2026-02-16)
-
-**Changed:**
-- ⚡ **Synchronous API** - `createEditor()` now returns editor instance immediately
-- 🎯 **Industry Standard** - Matches common email editor API patterns
-- 🔄 **Background Validation** - API validation with retry logic happens non-blocking
-- 🎯 **Better UX** - Editor renders instantly, `onReady` fires after validation
-
-**Migration from v3.0.x:**
-```typescript
-// Before (v3.0.x) - Also works in v3.2.0!
-const editor = KapthaEmailEditor.createEditor({ ... });
-
-// After (v3.2.0) - Same API!
-const editor = KapthaEmailEditor.createEditor({ 
-  ...,
-  onReady: () => console.log('Validated!'), // Called after validation
-  onError: (err) => console.error('Failed:', err)
-});
+const converter = new MJMLConverter();
+const mjml = converter.templateToMJML({ name: 'Welcome', components: design.components });
+const html = await converter.mjmlToHTML(mjml);
 ```
 
-**No Breaking Changes!** Code written for v3.0.x still works. Just add `onError` callback for better error handling.
+## Network and privacy
 
-## 📄 License
+The editor makes no requests of its own: no API key check, no analytics, nothing
+downloaded at runtime. Two kinds of external URL can appear in designs and exports:
 
-MIT © [Actovision](https://github.com/Actovision-ORG)
+- Default placeholder images and video posters point to `placehold.co` until you replace them.
+- Social icons in exported emails use MJML's standard hosted icon images.
 
-## 🤝 Contributing
+## Upgrading from 3.x
 
-Contributions welcome! See [CONTRIBUTING.md](./CONTRIBUTING.md)
+Version 4 is the open-source release: the editor is bundled in the package instead of
+loaded from `code.kaptha.dev`, and the API key check is gone.
 
-## 📞 Support
+1. Remove `apiKey`. It is still accepted (with a console warning) so nothing breaks immediately.
+2. If you loaded `https://code.kaptha.dev/core/embed/editor.js` directly, switch to the npm
+   package or to the jsDelivr/unpkg URL above. The old URL now serves a frozen copy of the
+   4.0.0 build so existing pages keep working, but it will not receive updates.
+3. `onReady` now fires as soon as the editor mounts, and `onError` reports rendering errors
+   (there is no key validation to fail).
+4. `getWorkspaceId()` and `getValidatedDomain()` (vanilla API) are deprecated and return empty values.
 
-- 📧 **Email**: hello@kaptha.com
-- 🐛 **Issues**: [GitHub Issues](https://github.com/Actovision-ORG/kaptha-email-editor/issues)
-- 📚 **Docs**: [Full Documentation](https://github.com/Actovision-ORG/kaptha-email-editor-core)
-- 🔑 **API Keys**: [Console](https://app.kaptha.com)
+See [CHANGELOG.md](./CHANGELOG.md) for everything that changed.
 
+## Examples
+
+Working apps in [`demo/`](./demo): [React](./demo/react), [Next.js](./demo/nextjs),
+[Vue 3](./demo/vue) and [Svelte](./demo/svelte).
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](./CONTRIBUTING.md) for setup, tests and
+the pull request process, and please follow our [Code of Conduct](./CODE_OF_CONDUCT.md).
+To report a vulnerability, see [SECURITY.md](./SECURITY.md).
+
+## License
+
+[MIT](./LICENSE) © Actovision. The standalone `<script>` build bundles third-party
+open-source packages; their licenses are in `dist/THIRD_PARTY_NOTICES.md` in the published package.
+
+The "Powered by Actovision" credit is optional (`showPoweredBy={false}`). Keeping it is a
+nice way to support the project.

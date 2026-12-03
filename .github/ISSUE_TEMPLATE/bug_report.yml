@@ -1,0 +1,51 @@
+name: Bug report
+description: Something isn't working as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: A minimal code sample or design JSON helps a lot.
+      placeholder: |
+        1. Render <KapthaEmailEditor /> with ...
+        2. Drag a ... block
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Package version
+      placeholder: "4.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: integration
+    attributes:
+      label: How are you using the editor?
+      options:
+        - React component
+        - Next.js
+        - createEditor() (vanilla / Vue / Svelte / Angular)
+        - "<script> tag build"
+        - Server-side MJMLConverter
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Browser, framework and React versions
+      placeholder: "Chrome 140, React 19.2, Vite 7"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console errors or logs
+      render: shell
