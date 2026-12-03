@@ -72,7 +72,7 @@ Without a bundler, load the standalone build (React included) from any npm CDN:
 
 ```html
 <div id="editor" style="height: 100vh"></div>
-<script src="https://unpkg.com/@actovision/kaptha-email-editor/dist/kaptha-email-editor.global.js"></script>
+<script src="https://unpkg.com/@actovision/kaptha-email-editor@4/dist/kaptha-email-editor.global.js"></script>
 <script>
   KapthaEmailEditor.createEditor({ container: '#editor' });
 </script>
@@ -81,7 +81,7 @@ Without a bundler, load the standalone build (React included) from any npm CDN:
 ## End-to-end tests
 
 The React demo has a Cypress suite covering loading, the toolbar, drag and drop,
-export and undo:
+social links, export and undo:
 
 ```bash
 cd demo/react

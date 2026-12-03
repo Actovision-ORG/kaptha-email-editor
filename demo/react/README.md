@@ -49,6 +49,7 @@ function App() {
 | `isDarkMode`     | Dark theme                                               |
 | `exportButton`   | Show the toolbar Export button (default `true`)          |
 | `saveButton`     | Show the toolbar Save button (default `true`)            |
+| `showPoweredBy`  | Show the "Powered by Actovision" credit (default `true`) |
 | `minHeight`      | Minimum height of the editor container (default `600px`) |
 | `onReady`        | Editor mounted; ref methods are usable                   |
 | `onDesignChange` | Design changed                                           |
@@ -66,4 +67,4 @@ npm run test:e2e:ci   # headless; starts the dev server for you
 
 The suite checks that the editor renders immediately with no requests to Kaptha
 servers or console errors, the toolbar and custom blocks, the export modal, drag
-and drop, export through the ref, and undo.
+and drop, the Social block and its exported icons, export through the ref, and undo.

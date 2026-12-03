@@ -216,7 +216,8 @@ loaded from `code.kaptha.dev`, and the API key check is gone.
 
 1. Remove `apiKey`. It is still accepted (with a console warning) so nothing breaks immediately.
 2. If you loaded `https://code.kaptha.dev/core/embed/editor.js` directly, switch to the npm
-   package or to the jsDelivr/unpkg URL above.
+   package or to the jsDelivr/unpkg URL above. The old URL now serves a frozen copy of the
+   4.0.0 build so existing pages keep working, but it will not receive updates.
 3. `onReady` now fires as soon as the editor mounts, and `onError` reports rendering errors
    (there is no key validation to fail).
 4. `getWorkspaceId()` and `getValidatedDomain()` (vanilla API) are deprecated and return empty values.

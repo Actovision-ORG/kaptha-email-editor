@@ -76,12 +76,16 @@ with `!` (for example `feat!: rename prop`) and explain them in the commit body.
 
 ## Releases
 
-Maintainers release by bumping the version and pushing the tag:
+Maintainers release from an up-to-date `main`:
 
-```bash
-npm version <major|minor|patch>   # or e.g. 4.1.0-beta.1
-git push --follow-tags
-```
+1. In [CHANGELOG.md](./CHANGELOG.md), move the **Unreleased** entries under a new
+   `## [x.y.z] - YYYY-MM-DD` heading and commit.
+2. Bump the version and push the tag:
+
+   ```bash
+   npm version <major|minor|patch>   # or e.g. 4.1.0-beta.1
+   git push --follow-tags
+   ```
 
 The [release workflow](./.github/workflows/release.yml) re-runs the checks and publishes
 to npm with provenance. Prerelease versions are published under the `next` tag.
