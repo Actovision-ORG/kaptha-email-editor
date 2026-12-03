@@ -1,6 +1,6 @@
 {
   "name": "@actovision/kaptha-email-editor",
-  "version": "3.2.2",
+  "version": "4.0.0",
   "description": "Open-source drag-and-drop email editor for React (and any framework), built on React DnD and MJML",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
