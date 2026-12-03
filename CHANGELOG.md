@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   affected the published package or its runtime dependencies.
 
 ### Changed
+- `lucide-react` dependency updated from 0.555 to 1.x (the editor's icons are unchanged).
+- Development: tsup 9, Jest 30.
 - Demos: Vite 8, Cypress 16, Next.js 16 (React 19), Svelte 5, vue-tsc 3.
 
 ## [4.0.0] - 2026-12-03
