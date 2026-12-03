@@ -1,6 +1,6 @@
 # Kaptha Email Editor - Svelte Demo
 
-A Vite + Svelte 4 app that mounts the editor with the framework-agnostic
+A Vite + Svelte 5 app that mounts the editor with the framework-agnostic
 `createEditor()` API. No API key needed.
 
 ## Getting started
