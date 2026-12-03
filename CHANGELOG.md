@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Updated build, test and demo dependencies to resolve `npm audit` advisories. None of them
+  affected the published package or its runtime dependencies.
+
+### Changed
+- Demos: Vite 8, Cypress 16, Next.js 16 (React 19), Svelte 5, vue-tsc 3.
+
 ## [4.0.0] - 2026-12-03
 
 The open-source release. The full editor now ships inside this package: no API key,

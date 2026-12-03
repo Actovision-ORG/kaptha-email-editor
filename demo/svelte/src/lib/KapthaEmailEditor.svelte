@@ -47,4 +47,4 @@
   });
 </script>
 
-<div bind:this={container} style="min-height: {minHeight};" />
+<div bind:this={container} style="min-height: {minHeight};"></div>
