@@ -45,6 +45,12 @@ export default defineConfig([
       'process.env.NODE_ENV': JSON.stringify('production'),
     },
     outExtension: () => ({ js: '.global.js' }),
+    banner: {
+      js: `/*! ${pkg.name} v${pkg.version} | MIT | Bundled third-party licenses: THIRD_PARTY_NOTICES.md */`,
+    },
+    // Record exactly which packages are bundled, then write their licenses
+    metafile: true,
+    onSuccess: 'node scripts/generate-notices.mjs',
   },
   // Plain stylesheet for SSR apps that want styles before JS loads:
   // import '@actovision/kaptha-email-editor/style.css'

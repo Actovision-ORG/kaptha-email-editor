@@ -86,7 +86,7 @@ expect('./vanilla', ['createEditor', 'KapthaEmailEditor', 'version', 'default'])
 
 // 3. Shipped assets
 console.log('\nAssets');
-for (const file of [pkg.unpkg, 'dist/style.css', 'LICENSE', 'README.md']) {
+for (const file of [pkg.unpkg, 'dist/style.css', 'dist/THIRD_PARTY_NOTICES.md', 'LICENSE', 'README.md']) {
   existsSync(join(installed, file)) ? ok(`${file} is in the tarball`) : fail(`${file} is missing from the tarball`);
 }
 const firstLine = readFileSync(join(installed, 'dist/index.mjs'), 'utf8').slice(0, 13);

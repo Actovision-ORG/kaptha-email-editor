@@ -1,159 +1,99 @@
-# Contributing to @actovision/kaptha-email-editor
+# Contributing to Kaptha Email Editor
 
-Thank you for your interest in contributing! We welcome contributions from the community.
+Thanks for your interest in contributing! Bug reports, fixes, features, docs and
+examples are all welcome. By participating you agree to follow the
+[Code of Conduct](./CODE_OF_CONDUCT.md).
 
-## Getting Started
+## Setup
 
-1. **Fork the repository**
-   ```bash
-   git clone https://github.com/Actovision-ORG/kaptha-email-editor.git
-   cd kaptha-email-editor
-   ```
+Requires Node.js 24+ and npm 11+.
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Build the package**
-   ```bash
-   npm run build
-   ```
-
-## Development Workflow
-
-### Making Changes
-
-1. Create a new branch:
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-
-2. Make your changes in `src/`
-
-3. Build and test:
-   ```bash
-   npm run build
-   npm run dev  # Test with watch mode
-   ```
-
-4. Commit your changes:
-   ```bash
-   git add .
-   git commit -m "feat: add your feature description"
-   ```
-
-### Commit Message Convention
-
-We follow the [Conventional Commits](https://www.conventionalcommits.org/) specification:
-
-- `feat:` - New feature
-- `fix:` - Bug fix
-- `docs:` - Documentation changes
-- `style:` - Code style changes (formatting, etc.)
-- `refactor:` - Code refactoring
-- `test:` - Adding or updating tests
-- `chore:` - Maintenance tasks
-
-**Examples:**
-```
-feat: add image upload component
-fix: resolve drag-and-drop issue in Safari
-docs: update installation instructions
+```bash
+git clone https://github.com/Actovision-ORG/kaptha-email-editor.git
+cd kaptha-email-editor
+npm install
+npm run build
 ```
 
-## Pull Request Process
+To work on the editor with a live app, run the React demo against your local build:
 
-1. **Update documentation** if you're changing functionality
-2. **Ensure builds pass** - run `npm run build`
-3. **Update CHANGELOG.md** with your changes
-4. **Create a Pull Request** with a clear description
-
-### PR Title Format
-```
-[type] Brief description
-
-Example: [feat] Add column resize functionality
+```bash
+npm run dev                 # rebuild the package on change (tsup --watch)
+cd demo/react && npm install && npm run dev   # in a second terminal
 ```
 
-## Code Style
-
-- Use **TypeScript** for all new code
-- Follow existing code patterns
-- Use **ESM** module syntax (`import/export`)
-- Add JSDoc comments for public APIs
-- Keep functions small and focused
-
-### Example
-
-```typescript
-/**
- * Converts an email template to MJML format
- * @param template - The email template to convert
- * @returns MJML string representation
- */
-export function convertToMJML(template: EmailTemplate): string {
-  // Implementation
-}
-```
-
-## Testing
-
-Currently, this package is tested through:
-- Manual testing in example projects
-- Build verification with TypeScript
-
-Future contributions for automated testing are welcome!
-
-## File Structure
+## Project layout
 
 ```
-kaptha-email-editor/
-├── src/
-│   └── index.ts          # Main entry point (re-exports)
-├── dist/                 # Build output
-├── package.json          # Package configuration
-├── tsconfig.json         # TypeScript config
-└── README.md            # Package documentation
+src/
+  index.tsx        React component (package entry ".")
+  vanilla.ts       Framework-agnostic createEditor() (entry "./vanilla" and the <script> build)
+  core/            Types, MJML conversion, templates, sanitizing, variables (no UI)
+  react/           Editor UI: canvas, toolbar, property editor, modals, renderers
+tests/             Jest unit tests (jsdom)
+demo/              React, Next.js, Vue and Svelte example apps (React has the Cypress e2e suite)
+scripts/           Package check and third-party notice generation
 ```
 
-## Dependencies
+The editor makes no network requests of its own. Please keep it that way: no
+analytics, API calls or remote assets loaded at runtime.
 
-This package re-exports from:
-- `@actovision/kaptha-email-editor/core` - Core MJML functionality
-- `@actovision/kaptha-email-editor/react` - React components
-- `react-dnd` - Drag-and-drop library
+## Checks
 
-If you need to make changes to core functionality, those changes should be made in the [kaptha-email-editor-core](https://github.com/Actovision-ORG/kaptha-email-editor-core) monorepo.
+Run these before opening a pull request. CI runs all of them.
 
-## Reporting Issues
+| Command                  | What it does                                                        |
+| ------------------------ | ------------------------------------------------------------------- |
+| `npm run typecheck`      | TypeScript, no emit                                                 |
+| `npm test`               | Jest unit tests                                                     |
+| `npm run build`          | ESM, CJS, types, `<script>` build, stylesheet and license notices   |
+| `npm run check:package`  | Packs the tarball, installs it in a fresh project, checks every export resolves at runtime and in TypeScript |
+| `npm run test:e2e`       | Builds, then runs the Cypress suite in `demo/react` (run `npm install` in `demo/react` first) |
 
-### Bug Reports
+CI also runs the unit tests against React 19 and builds the Next.js, Vue and Svelte demos.
 
-Include:
-- Clear description of the issue
-- Steps to reproduce
-- Expected vs actual behavior
-- Browser/environment details
-- Code samples if applicable
+## Making changes
 
-### Feature Requests
+1. Create a branch: `git checkout -b fix/short-description`.
+2. Make your change and add or update tests. UI behaviour usually belongs in the
+   Cypress suite (`demo/react/cypress/e2e`); logic in `tests/`.
+3. Update the docs (`README.md`, demo READMEs) if you change public behaviour.
+4. Add a line under **Unreleased** in [CHANGELOG.md](./CHANGELOG.md).
+5. Open a pull request with a clear description of what changed and why.
 
-Include:
-- Use case description
-- Proposed solution
-- Alternative solutions considered
-- Impact on existing functionality
+### Commit messages
 
-## Questions?
+We use [Conventional Commits](https://www.conventionalcommits.org/):
+`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`, `ci:`. Mark breaking changes
+with `!` (for example `feat!: rename prop`) and explain them in the commit body.
 
-- Open a [Discussion](https://github.com/Actovision-ORG/kaptha-email-editor/discussions)
-- Check existing [Issues](https://github.com/Actovision-ORG/kaptha-email-editor/issues)
+### Code style
+
+- TypeScript for all source code; add JSDoc to public APIs.
+- Follow the patterns in the surrounding code.
+- Use the logger (`log.debug(...)` from `src/core`) instead of `console.log`.
+  It is quiet by default, so library users don't get console noise.
+
+## Releases
+
+Maintainers release by bumping the version and pushing the tag:
+
+```bash
+npm version <major|minor|patch>   # or e.g. 4.1.0-beta.1
+git push --follow-tags
+```
+
+The [release workflow](./.github/workflows/release.yml) re-runs the checks and publishes
+to npm with provenance. Prerelease versions are published under the `next` tag.
+
+## Reporting issues
+
+- **Bugs**: steps to reproduce, expected vs actual behaviour, browser and framework
+  versions, and a minimal design JSON or code sample if possible.
+- **Feature requests**: the use case, your proposed solution, and alternatives you considered.
+- **Security vulnerabilities**: please don't open a public issue; see [SECURITY.md](./SECURITY.md).
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the MIT License.
-
----
-
-Thank you for contributing! 🎉
+By contributing, you agree that your contributions are licensed under the
+[MIT License](./LICENSE).
