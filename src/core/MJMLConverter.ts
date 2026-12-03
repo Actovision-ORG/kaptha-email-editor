@@ -12,7 +12,12 @@ import {
 } from "./types";
 import { safeFetch, UrlValidationOptions } from "./utils/urlValidator";
 import { log } from "./utils/logger";
-import { sanitizeRichText } from "./utils/sanitize";
+import { escapeHtmlAttribute, sanitizeRichText } from "./utils/sanitize";
+import {
+  getSocialIconImage,
+  getSocialLinks,
+  isMjmlSocialNetwork,
+} from "./utils/socialIcons";
 
 // Dynamic imports for server-side dependencies
 let mjml:
@@ -38,6 +43,26 @@ if (typeof window === "undefined") {
     log.debug(
       "MJML/juice not installed; install them or use mjmlApiEndpoint for HTML conversion.",
     );
+  }
+}
+
+/**
+ * Load mjml/juice on first use when the synchronous require() above wasn't
+ * possible (Node ESM has no `require`). Variable specifiers plus the ignore
+ * hints stop browser bundlers from trying to resolve these optional,
+ * Node-only packages in apps that don't install them.
+ */
+async function loadServerDeps(): Promise<void> {
+  if ((mjml && juice) || typeof window !== "undefined") return;
+  const load = async (name: string) => {
+    const mod = await import(/* webpackIgnore: true */ /* @vite-ignore */ name);
+    return mod.default ?? mod;
+  };
+  try {
+    mjml ??= await load("mjml");
+    juice ??= await load("juice");
+  } catch {
+    // Not installed: mjmlToHTML() throws a clear error below.
   }
 }
 
@@ -257,18 +282,19 @@ export class MJMLConverter {
   }
 
   private socialToMJML(component: EmailComponent): string {
-    const {
-      mode = "horizontal",
-      iconSize = "30px",
-      links = [],
-    } = component.props;
+    const { mode = "horizontal", iconSize = "30px" } = component.props;
     const attrs = [`mode="${mode}"`, `icon-size="${iconSize}"`];
 
-    const socialElements = links
-      .map(
-        (link: { name: string; href: string }) =>
-          `<mj-social-element name="${link.name}" href="${link.href}" />`,
-      )
+    const socialElements = getSocialLinks(component.props)
+      .map(({ platform, url }) => {
+        const href = escapeHtmlAttribute(url);
+        if (isMjmlSocialNetwork(platform)) {
+          return `<mj-social-element name="${platform}" href="${href}" />`;
+        }
+        // No MJML default icon (e.g. TikTok): use the generic web icon
+        const { src, backgroundColor } = getSocialIconImage(platform);
+        return `<mj-social-element src="${src}" background-color="${backgroundColor}" alt="${escapeHtmlAttribute(platform)}" href="${href}" />`;
+      })
       .join("\n      ");
 
     return `<mj-social ${attrs.join(" ")}>
@@ -667,19 +693,22 @@ ${body}
     }
 
     // Server-side conversion (Node.js environment)
+    await loadServerDeps();
     if (!mjml || !juice) {
       throw new Error(
-        "MJML conversion is only available in Node.js environment or via API endpoint. Please configure mjmlApiEndpoint.",
+        "MJML to HTML conversion needs the optional `mjml` and `juice` packages (Node.js only): npm install mjml juice. In the browser, configure an mjmlApiEndpoint instead.",
       );
     }
 
-    const { beautify = true, minify = false, inlineCSS = true } = options;
+    const { beautify = false, minify = false, inlineCSS = true } = options;
 
     try {
+      // mjml-core ignores `beautify` (CLI-only) and warns when it's passed,
+      // so only forward it if a caller explicitly asks for it.
       const result = mjml(mjmlCode, {
         keepComments: false,
-        beautify,
         minify,
+        ...(beautify && { beautify }),
       });
 
       if (result.errors && result.errors.length > 0) {

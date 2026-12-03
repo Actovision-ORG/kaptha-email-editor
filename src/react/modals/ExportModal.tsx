@@ -6,6 +6,9 @@ import {
   EmailComponent,
   DesignSystem,
   sanitizeRichText,
+  escapeHtmlAttribute,
+  getSocialIconImage,
+  getSocialLinks,
 } from "../../core";
 import type { ExportModalProps } from "../types";
 
@@ -102,21 +105,13 @@ export const generateBasicHTML = (
         return `<div style="background-color: ${comp.props.backgroundColor || "transparent"}; padding: ${comp.props.padding || "20px"};">${children}</div>`;
 
       case "social": {
-        const icons = comp.props.icons || comp.props.links || [];
-        const iconSize = comp.props.iconSize || "32px";
-        const socialHtml = icons
-          .map(
-            (icon: {
-              platform?: string;
-              name?: string;
-              url?: string;
-              href?: string;
-            }) => {
-              const platform = icon.platform || icon.name || "link";
-              const url = icon.url || icon.href || "#";
-              return `<a href="${url}" style="display:inline-block;margin:0 8px;text-decoration:none;" target="_blank"><img src="https://img.icons8.com/color/48/${platform}.png" alt="${platform}" width="${parseInt(iconSize)}" height="${parseInt(iconSize)}" style="border:0;vertical-align:middle;" /></a>`;
-            },
-          )
+        const iconSize = parseInt(comp.props.iconSize || "32px") || 32;
+        const socialHtml = getSocialLinks(comp.props)
+          .map(({ platform, url }) => {
+            const { src, backgroundColor } = getSocialIconImage(platform);
+            const alt = escapeHtmlAttribute(platform);
+            return `<a href="${escapeHtmlAttribute(url)}" style="display:inline-block;margin:0 4px;text-decoration:none;background-color:${backgroundColor};border-radius:3px;line-height:0;" target="_blank"><img src="${src}" alt="${alt}" width="${iconSize}" height="${iconSize}" style="border:0;display:block;" /></a>`;
+          })
           .join("");
         return `<div style="text-align:${comp.props.align || "center"};padding:${comp.props.padding || "10px"};">${socialHtml}</div>`;
       }

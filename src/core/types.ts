@@ -94,7 +94,12 @@ export interface SocialComponent extends EmailComponent {
   props: {
     mode?: "horizontal" | "vertical";
     iconSize?: string;
-    links: Array<{
+    icons?: Array<{
+      platform: string;
+      url: string;
+    }>;
+    /** @deprecated Legacy shape; read for older designs. Use `icons`. */
+    links?: Array<{
       name: string;
       href: string;
     }>;

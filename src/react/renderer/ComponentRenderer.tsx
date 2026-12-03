@@ -4,6 +4,7 @@ import {
   ColumnsComponent,
   sanitizeHtml,
   sanitizeRichText,
+  getSocialLinks,
 } from "../../core";
 import { ColumnsRenderer } from "./ColumnsRenderer";
 import { useEmailEditor } from "../context";
@@ -260,7 +261,7 @@ export const ComponentRenderer: React.FC<ComponentRendererProps> = ({
       }
 
       case "social": {
-        const icons = component.props.icons || [];
+        const icons = getSocialLinks(component.props);
         const iconSize = component.props.iconSize || "32px";
         const align = component.props.align || "center";
 

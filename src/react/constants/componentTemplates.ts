@@ -64,10 +64,10 @@ export const componentTemplates: Record<
     props: {
       mode: "horizontal",
       iconSize: "30px",
-      links: [
-        { name: "Facebook", href: "https://facebook.com" },
-        { name: "Twitter", href: "https://twitter.com" },
-        { name: "Instagram", href: "https://instagram.com" },
+      icons: [
+        { platform: "facebook", url: "https://facebook.com" },
+        { platform: "twitter", url: "https://twitter.com" },
+        { platform: "instagram", url: "https://instagram.com" },
       ],
     },
   },

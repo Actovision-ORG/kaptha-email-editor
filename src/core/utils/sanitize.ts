@@ -290,3 +290,14 @@ export default {
   checkHtmlSafety,
   sanitizeWithReport,
 };
+
+/**
+ * Escape a value for use inside a double-quoted HTML/MJML attribute.
+ */
+export function escapeHtmlAttribute(value: string): string {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}

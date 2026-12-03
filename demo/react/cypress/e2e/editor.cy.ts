@@ -106,6 +106,18 @@ describe('Building an email', () => {
       .and('contain', 'Enter your text here');
   });
 
+  it('adds a Social block with visible icons and exports MJML-standard icon images', () => {
+    cy.get('[data-testid="component-panel"]').contains('button', 'Social').dragTo('[data-testid="canvas"]');
+    cy.get('[data-testid="component-count"]').should('have.text', '1');
+    cy.get('[data-testid="canvas"] a[href="https://facebook.com"] svg').should('exist');
+    cy.get('[data-testid="canvas"] a[href="https://instagram.com"] svg').should('exist');
+    cy.get('[data-testid="demo-export"]').click();
+    cy.get('[data-testid="exported-html"]')
+      .invoke('text')
+      .should('contain', 'ico-social/facebook.png')
+      .and('not.contain', 'icons8');
+  });
+
   it('supports undo after adding a component', () => {
     cy.get('[data-testid="component-panel"]').contains('button', 'Text').dragTo('[data-testid="canvas"]');
     cy.get('[data-testid="component-count"]').should('have.text', '1');

@@ -14,7 +14,15 @@ export {
   sanitizeRichText,
   checkHtmlSafety,
   sanitizeWithReport,
+  escapeHtmlAttribute,
 } from "./utils/sanitize";
+export {
+  getSocialLinks,
+  getSocialIconImage,
+  isMjmlSocialNetwork,
+  SOCIAL_ICON_BASE_URL,
+} from "./utils/socialIcons";
+export type { SocialLink } from "./utils/socialIcons";
 export {
   validateUrl,
   assertValidUrl,

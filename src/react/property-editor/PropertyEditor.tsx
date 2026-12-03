@@ -2,7 +2,7 @@ import React from "react";
 import { useEmailEditor } from "../context";
 import { ImageUploadModal } from "../modals";
 import { Copy, Trash2, Upload, X } from "lucide-react";
-import { EmailComponent, ColumnsComponent } from "../../core";
+import { EmailComponent, ColumnsComponent, getSocialLinks } from "../../core";
 import { RichTextEditor } from "./RichTextEditor";
 import { ColorField } from "./ColorField";
 
@@ -793,7 +793,7 @@ export const PropertyEditor: React.FC = () => {
         break;
 
       case "social":
-        const icons = localProps.icons || [];
+        const icons = localProps.icons ?? getSocialLinks(localProps);
         inputs.push(
           <div key="align" className="eb-field">
             <label className="eb-label">Align</label>
