@@ -1,6 +1,6 @@
 # Kaptha Email Editor - Next.js Demo
 
-A Next.js 14 App Router app using the `<KapthaEmailEditor />` component. No API key needed.
+A Next.js 16 (React 19) App Router app using the `<KapthaEmailEditor />` component. No API key needed.
 
 ## Getting started
 
