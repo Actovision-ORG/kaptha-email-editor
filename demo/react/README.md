@@ -58,6 +58,21 @@ function App() {
 
 Ref methods: `loadDesign`, `saveDesign`, `exportHtml`, `exportMjml`, `exportJson`, `setDarkMode`, `destroy`.
 
+## Deploying
+
+The demo uses the package from this repository (`file:../..`), so the package has to be
+built before the demo. On a static host (Render, Netlify, Vercel, Cloudflare Pages), set:
+
+| Setting           | Value                |
+| ----------------- | -------------------- |
+| Root directory    | `demo/react`         |
+| Build command     | `npm run build:site` |
+| Publish directory | `dist`               |
+| Node.js           | 24 or later          |
+
+`build:site` installs and builds the package at the repository root, then builds the demo.
+No environment variables are needed.
+
 ## End-to-end tests
 
 ```bash
