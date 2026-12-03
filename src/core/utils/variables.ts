@@ -1,15 +1,13 @@
 /**
- * Variable system — public types and utilities for the wrapper package.
- *
- * This wrapper loads the editor core from the CDN as a runtime global, so it
- * cannot import the core's implementation at build time. These pure, dependency
- * free helpers are therefore defined here and kept intentionally identical to
- * the core's `utils/variables` so consumers get the same behaviour whether they
- * format/replace variables in the browser or in a Node send pipeline.
+ * Variable system — shared types, format, and replacement utilities.
  *
  * A "variable" is a user-defined personalization token. Consumers supply the
  * human-readable `label` and the raw `value` (the key WITHOUT delimiters, e.g.
- * "user.name"); the builder wraps `value` into `{{value}}` internally.
+ * "user.name"). The builder is the single owner of the placeholder format:
+ * `value` is wrapped into `{{value}}` internally via {@link formatEmailBuilderVariable}.
+ *
+ * These utilities are intentionally pure and dependency-free so they can run
+ * anywhere (editor UI, Node export pipeline, or a consumer's own send step).
  */
 
 /** Opening delimiter of a rendered variable placeholder. */
@@ -39,15 +37,15 @@ export const formatEmailBuilderVariable = (value: string): string =>
 
 /** Escape a string for safe use inside a `RegExp`. */
 const escapeRegExp = (str: string): string =>
-  str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
  * Replace every supplied variable placeholder in `data` with its value.
  *
  * Works on plain text or generated HTML (it only rewrites the `{{key}}`
- * placeholders, so surrounding HTML structure is preserved). Variables not
- * present in `replaceValues` are left untouched, and all replacements happen
- * in a single call.
+ * placeholders, so surrounding HTML structure is preserved). Variables that
+ * are not present in `replaceValues` are left untouched, and all replacements
+ * happen in a single call.
  *
  * @param data - Plain text or HTML that may contain `{{key}}` placeholders.
  * @param replaceValues - Tuples of `[variableKey, replacementValue]`.
@@ -74,10 +72,10 @@ export const replaceEmailBuilderVariable = (
     if (!key) continue;
 
     const placeholder = formatEmailBuilderVariable(key);
-    const pattern = new RegExp(escapeRegExp(placeholder), 'g');
-    // Replacer function inserts the replacement literally (no `$&`/`$1`
-    // interpretation) and never touches unrelated text.
-    result = result.replace(pattern, () => replacement ?? '');
+    const pattern = new RegExp(escapeRegExp(placeholder), "g");
+    // Use a replacer function so the replacement string is inserted literally
+    // (no `$&`/`$1` interpretation) and unrelated text is never modified.
+    result = result.replace(pattern, () => replacement ?? "");
   }
   return result;
 };
