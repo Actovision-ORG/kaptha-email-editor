@@ -45,6 +45,16 @@ describe('vanilla createEditor', () => {
     act(() => editor.destroy());
   });
 
+  it('supports showPoweredBy: false', () => {
+    let editor!: KapthaEmailEditor;
+    act(() => {
+      editor = createEditor({ container, showPoweredBy: false });
+    });
+    expect(container.querySelector('[data-testid="email-editor"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="powered-by"]')).toBeNull();
+    act(() => editor.destroy());
+  });
+
   it('throws and reports onError for a missing container', () => {
     const onError = jest.fn();
     expect(() => createEditor({ container: '#nope', onError })).toThrow(

@@ -26,6 +26,8 @@ export interface EmailEditorProps {
   isDarkMode?: boolean;
   exportButton?: boolean;
   saveButton?: boolean;
+  /** Show the "Powered by Actovision" credit under the side panel (default true). */
+  showPoweredBy?: boolean;
   onSave?: (template: EmailTemplate) => void;
   onChange?: (components: EmailComponent[]) => void;
   height?: string;

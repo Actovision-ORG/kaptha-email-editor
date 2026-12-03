@@ -72,6 +72,14 @@ describe('KapthaEmailEditor (React)', () => {
     expect(screen.queryByText('Save')).not.toBeInTheDocument();
   });
 
+  it('shows the Powered by credit by default and hides it with showPoweredBy={false}', () => {
+    const { unmount } = render(<KapthaEmailEditor />);
+    expect(screen.getByTestId('powered-by')).toBeInTheDocument();
+    unmount();
+    render(<KapthaEmailEditor showPoweredBy={false} />);
+    expect(screen.queryByTestId('powered-by')).not.toBeInTheDocument();
+  });
+
   it('shows Export and Save buttons by default', () => {
     render(<KapthaEmailEditor />);
     expect(screen.getByText('Export')).toBeInTheDocument();

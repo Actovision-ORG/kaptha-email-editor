@@ -50,6 +50,7 @@ export const EmailEditorContent: React.FC<
     | "isDarkMode"
     | "exportButton"
     | "saveButton"
+    | "showPoweredBy"
   >
 > = ({
   onSave,
@@ -59,6 +60,7 @@ export const EmailEditorContent: React.FC<
   isDarkMode,
   exportButton = true,
   saveButton = true,
+  showPoweredBy = true,
 }) => {
   const {
     components,
@@ -291,8 +293,9 @@ export const EmailEditorContent: React.FC<
               <PropertyEditor />
             </div>
           )}
-          {isSidebarContentVisible && (
+          {isSidebarContentVisible && showPoweredBy && (
             <div
+              data-testid="powered-by"
               style={{
                 width: "100%",
                 height: "48px",

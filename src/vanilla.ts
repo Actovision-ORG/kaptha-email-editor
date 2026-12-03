@@ -50,6 +50,8 @@ export interface VanillaEditorOptions {
   isDarkMode?: boolean;
   exportButton?: boolean;
   saveButton?: boolean;
+  /** Show the "Powered by Actovision" credit (default true). Not required by the license. */
+  showPoweredBy?: boolean;
   onReady?: () => void;
   onLoad?: (design: EmailDesign) => void;
   onChange?: (design: EmailDesign) => void;
@@ -126,6 +128,7 @@ export class KapthaEmailEditor {
         isDarkMode: this.isDarkMode,
         exportButton: this.exportButton,
         saveButton: this.saveButton,
+        showPoweredBy: this.options.showPoweredBy ?? true,
         onChange: (components: EmailComponent[]) => {
           const design: EmailDesign = { components };
           this.emit("change", design);

@@ -24,6 +24,7 @@ const EmailEditorWithRef = forwardRef<EmailEditorHandle, EmailEditorProps>(
       isDarkMode,
       exportButton,
       saveButton,
+      showPoweredBy,
       onSave,
       onChange,
       height = "100vh",
@@ -68,6 +69,7 @@ const EmailEditorWithRef = forwardRef<EmailEditorHandle, EmailEditorProps>(
               isDarkMode={isDarkMode}
               exportButton={exportButton}
               saveButton={saveButton}
+              {...(showPoweredBy !== undefined && { showPoweredBy })}
               {...(style && { style })}
             />
           </EmailEditorProvider>
@@ -92,6 +94,7 @@ const EmailEditorContentWithMethods = forwardRef<
     | "isDarkMode"
     | "exportButton"
     | "saveButton"
+    | "showPoweredBy"
   >
 >((props, ref) => {
   const { components, setComponents, designSystem } = useEmailEditor();

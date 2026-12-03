@@ -120,6 +120,13 @@ export interface KapthaEmailEditorProps {
   saveButton?: boolean;
 
   /**
+   * Show the small "Powered by Actovision" credit under the side panel.
+   * Optional: the MIT license doesn't require it, but it's appreciated.
+   * @default true
+   */
+  showPoweredBy?: boolean;
+
+  /**
    * Called once the editor has mounted and its ref methods are usable
    */
   onReady?: () => void;
@@ -197,6 +204,7 @@ const KapthaEmailEditor = forwardRef<EditorMethods, KapthaEmailEditorProps>((pro
     isDarkMode = false,
     exportButton = true,
     saveButton = true,
+    showPoweredBy = true,
     customBlocks,
     initialDesign,
     variables,
@@ -263,6 +271,7 @@ const KapthaEmailEditor = forwardRef<EditorMethods, KapthaEmailEditorProps>((pro
           isDarkMode={darkMode}
           exportButton={exportButton}
           saveButton={saveButton}
+          showPoweredBy={showPoweredBy}
           onChange={(components: EmailComponent[]) =>
             callbacks.current.onDesignChange?.({ components })
           }
