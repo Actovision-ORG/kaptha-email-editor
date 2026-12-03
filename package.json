@@ -76,7 +76,7 @@
   },
   "dependencies": {
     "dompurify": "^3.3.0",
-    "lucide-react": "^0.555.0",
+    "lucide-react": "^1.84.0",
     "react-dnd": "^16.0.1",
     "react-dnd-html5-backend": "^16.0.1"
   },
