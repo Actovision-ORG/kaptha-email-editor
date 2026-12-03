@@ -32,9 +32,11 @@ if (typeof window === "undefined") {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     juice = require("juice");
   } catch (error) {
-    // MJML not available in this environment - will use API endpoint if configured
-    console.warn(
-      "[Kaptha] MJML/juice not available in this environment. Use mjmlApiEndpoint for conversion.",
+    // mjml/juice are optional peer dependencies. Stay quiet at import time
+    // (this runs during every SSR build); mjmlToHTML() throws a clear error
+    // if conversion is actually attempted without them.
+    log.debug(
+      "MJML/juice not installed; install them or use mjmlApiEndpoint for HTML conversion.",
     );
   }
 }

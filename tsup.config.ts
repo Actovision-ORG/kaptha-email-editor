@@ -1,3 +1,4 @@
+import { readFile, writeFile } from 'node:fs/promises';
 import { defineConfig } from 'tsup';
 import pkg from './package.json';
 
@@ -16,9 +17,16 @@ export default defineConfig([
     entry: { index: 'src/index.tsx', vanilla: 'src/vanilla.ts' },
     format: ['cjs', 'esm'],
     dts: true,
-    clean: true,
     // dependencies + peerDependencies (react, react-dom, mjml, juice) stay external
-    banner: { js: '"use client";' },
+    // Mark only the React entry as a client boundary (Next.js App Router).
+    // Added after bundling because esbuild drops module directives, and kept
+    // off `vanilla`/chunks so non-React bundlers don't warn about it.
+    async onSuccess() {
+      for (const file of ['dist/index.mjs', 'dist/index.js']) {
+        const code = await readFile(file, 'utf8');
+        if (!code.startsWith('"use client";')) await writeFile(file, `"use client";${code}`);
+      }
+    },
   },
   // <script> tag build: window.KapthaEmailEditor, React bundled in.
   // Served for free from npm CDNs (unpkg / jsDelivr) — no infrastructure needed.
@@ -37,5 +45,11 @@ export default defineConfig([
       'process.env.NODE_ENV': JSON.stringify('production'),
     },
     outExtension: () => ({ js: '.global.js' }),
+  },
+  // Plain stylesheet for SSR apps that want styles before JS loads:
+  // import '@actovision/kaptha-email-editor/style.css'
+  {
+    entry: { style: 'src/react/assets/css/EmailEditor.css' },
+    minify: true,
   },
 ]);

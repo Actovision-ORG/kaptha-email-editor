@@ -1,4 +1,5 @@
-import KapthaEmailEditor from '@actovision/kaptha-email-editor';
+import { useRef, useState } from 'react';
+import KapthaEmailEditor, { type EditorMethods } from '@actovision/kaptha-email-editor';
 import './App.css';
 
 // Define custom blocks outside component to prevent recreation on every render
@@ -106,28 +107,42 @@ const CUSTOM_BLOCKS = [
 ];
 
 function App() {
+  const editorRef = useRef<EditorMethods>(null);
+  const [componentCount, setComponentCount] = useState(0);
+  const [exportedHtml, setExportedHtml] = useState('');
+
   const handleReady = () => {
     console.log('Editor ready!');
   };
 
-  const handleDesignChange = (design: any) => {
-    console.log('Design changed:', design);
+  const handleDesignChange = (design: { components: unknown[] }) => {
+    setComponentCount(design.components.length);
     // You can save to your backend here
   };
 
   const handleError = (error: Error) => {
-    console.error('Editor initialization failed:', error);
+    console.error('Editor failed to render:', error);
+  };
+
+  const handleExport = async () => {
+    const result = await editorRef.current?.exportHtml();
+    setExportedHtml(result?.html ?? '');
   };
 
   return (
     <div className="App">
       <header>
-        <h1>Kaptha Email Editor - React Demo (v3.2.1)</h1>
-        <p>Build beautiful emails with drag and drop - now with Custom Blocks!</p>
+        <h1>Kaptha Email Editor - React Demo</h1>
+        <p>
+          Open-source drag-and-drop email builder. Components: <span data-testid="component-count">{componentCount}</span>{' '}
+          <button type="button" onClick={handleExport} data-testid="demo-export">
+            Export HTML via ref
+          </button>
+        </p>
       </header>
       <main>
         <KapthaEmailEditor
-          apiKey={import.meta.env.VITE_KAPTHA_API_KEY}
+          ref={editorRef}
           minHeight="calc(100vh - 120px)"
           customBlocks={CUSTOM_BLOCKS}
           onReady={handleReady}
@@ -135,6 +150,11 @@ function App() {
           onError={handleError}
         />
       </main>
+      {exportedHtml && (
+        <pre data-testid="exported-html" hidden>
+          {exportedHtml}
+        </pre>
+      )}
     </div>
   );
 }

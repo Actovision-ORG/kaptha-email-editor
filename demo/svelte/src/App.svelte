@@ -13,10 +13,10 @@
   }
 
   function handleError(event: CustomEvent<Error>) {
-    console.error('Editor initialization failed:', event.detail);
+    console.error('Editor failed to render:', event.detail);
   }
 
-  const customBlocks = [
+  const customBlocks: any[] = [
     {
       id: 'svelte-welcome',
       name: 'Svelte Welcome Block',
@@ -49,9 +49,8 @@
 </script>
 
 <main>
-  <h1>Kaptha Email Editor - Svelte Demo (v3.2.0)</h1>
+  <h1>Kaptha Email Editor - Svelte Demo</h1>
   <KapthaEmailEditor
-    apiKey="kpt_dev_ws001_demo12345678"
     on:ready={handleReady}
     on:designChange={handleDesignChange}
     on:error={handleError}

@@ -1,7 +1,7 @@
 'use client';
 
 import KapthaEmailEditor from '@actovision/kaptha-email-editor';
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 
 // Define custom blocks outside component to prevent recreation on every render
 const CUSTOM_BLOCKS = [
@@ -48,14 +48,13 @@ export default function Home() {
   };
 
   const handleError = (error: Error) => {
-    console.error('Editor initialization failed:', error);
+    console.error('Editor failed to render:', error);
   };
 
   return (
     <main style={{ padding: '20px' }}>
-      <h1 style={{ marginBottom: '20px' }}>Kaptha Email Editor - Next.js Demo (v3.2.0)</h1>
+      <h1 style={{ marginBottom: '20px' }}>Kaptha Email Editor - Next.js Demo</h1>
       <KapthaEmailEditor
-        apiKey="kpt_dev_ws001_demo12345678"
         onReady={handleReady}
         onDesignChange={handleDesignChange}
         onError={handleError}

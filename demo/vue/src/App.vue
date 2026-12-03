@@ -1,13 +1,12 @@
 <template>
   <div>
-    <h1>Kaptha Email Editor - Vue 3 Demo (v3.2.0)</h1>
+    <h1>Kaptha Email Editor - Vue 3 Demo</h1>
     <KapthaEmailEditorWrapper
-      api-key="kpt_dev_ws001_demo12345678"
-      :on-ready="handleReady"
-      :on-design-change="handleDesignChange"
-      :on-error="handleError"
       :custom-blocks="customBlocks"
       min-height="600px"
+      @ready="handleReady"
+      @design-change="handleDesignChange"
+      @error="handleError"
     />
     <div v-if="design" class="design-info">
       <h3>Current Design (Component Count: {{ design.components?.length || 0 }})</h3>
@@ -31,11 +30,11 @@ const handleDesignChange = (newDesign: any) => {
 };
 
 const handleError = (error: Error) => {
-  console.error('Editor initialization failed:', error);
+  console.error('Editor failed to render:', error);
 };
 
 // Define custom blocks as a constant to prevent recreation
-const customBlocks = [
+const customBlocks: any[] = [
   {
     id: 'vue-welcome',
     name: 'Vue Welcome Block',

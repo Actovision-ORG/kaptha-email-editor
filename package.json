@@ -26,6 +26,7 @@
         "default": "./dist/vanilla.js"
       }
     },
+    "./style.css": "./dist/style.css",
     "./package.json": "./package.json"
   },
   "unpkg": "dist/kaptha-email-editor.global.js",
@@ -37,12 +38,13 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "npm run clean && tsup",
     "dev": "tsup --watch",
     "clean": "rm -rf dist",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
+    "test:e2e": "npm run build && npm --prefix demo/react run test:e2e:ci",
     "prepublishOnly": "npm run build",
     "typecheck": "tsc --noEmit"
   },
@@ -116,5 +118,9 @@
   "homepage": "https://github.com/Actovision-ORG/kaptha-email-editor#readme",
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "sideEffects": [
+    "*.css",
+    "./dist/*"
+  ]
 }
