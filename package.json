@@ -39,6 +39,7 @@
   ],
   "scripts": {
     "build": "npm run clean && tsup",
+    "check:package": "node scripts/check-package.mjs",
     "dev": "tsup --watch",
     "clean": "rm -rf dist",
     "test": "jest",

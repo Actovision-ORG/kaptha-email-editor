@@ -1,0 +1,128 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  test:
+    name: Typecheck & unit tests (React ${{ matrix.react }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        react: [18, 19]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Install React ${{ matrix.react }}
+        if: matrix.react != 18 # 18 is the version in package-lock.json
+        run: >-
+          npm install --no-save
+          react@${{ matrix.react }} react-dom@${{ matrix.react }}
+          @types/react@${{ matrix.react }} @types/react-dom@${{ matrix.react }}
+      - run: npm run typecheck
+      - run: npm test -- --ci
+
+  package:
+    name: Build & package check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Packs the tarball, installs it in a fresh project and checks import/require
+      # and TypeScript resolution (bundler + node16) for every export.
+      - run: npm run check:package
+
+  e2e:
+    name: E2E (Cypress, React demo)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            demo/react/package-lock.json
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('demo/react/package-lock.json') }}
+      - run: npm ci
+      - run: npm run build
+      # Demos link the package with "file:../..", and their lockfiles embed the
+      # root package's metadata, so use `npm install` (not `ci`) to tolerate
+      # version bumps in the root package.
+      - name: Install demo
+        working-directory: demo/react
+        run: npm install --no-audit --no-fund
+      # Explicit, in case npm's install-script policy skipped Cypress's
+      # postinstall download. No-op when the binary is already cached.
+      - name: Install Cypress binary
+        working-directory: demo/react
+        run: npx cypress install && npx cypress verify
+      - name: Run Cypress
+        working-directory: demo/react
+        run: npm run test:e2e:ci
+      - name: Upload Cypress artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cypress-artifacts
+          path: |
+            demo/react/cypress/screenshots
+            demo/react/cypress/videos
+          if-no-files-found: ignore
+
+  demos:
+    name: Demo build (${{ matrix.demo }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        demo: [nextjs, vue, svelte]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            demo/${{ matrix.demo }}/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Install demo
+        working-directory: demo/${{ matrix.demo }}
+        run: npm install --no-audit --no-fund
+      - name: Type-check Svelte demo
+        if: matrix.demo == 'svelte'
+        working-directory: demo/svelte
+        run: npm run check
+      - name: Build demo
+        working-directory: demo/${{ matrix.demo }}
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+        run: npm run build
